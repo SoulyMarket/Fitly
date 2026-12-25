@@ -1,0 +1,48 @@
+@startuml sequence-essayage-3d
+' Sequence : se voir en 3D avec la tenue choisie
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Utilisateur" as U
+participant ":VueEssayage" as VE <<ui>>
+participant ":ServiceFitly" as SF <<service>>
+participant ":StylisteGemini" as SG <<service>>
+participant ":GenerateurTripo" as GT <<service>>
+participant "MaillageObj" as MO <<persistance>>
+participant "API Gemini" as API_G <<externe>>
+participant "API Tripo" as API_T <<externe>>
+
+U -> VE : glisse une tenue sur sa photo, clique « Me voir avec »
+VE -> SF : essayer(tenue, suivi)
+note right of VE : en arrière-plan :\nla fenêtre ne se fige pas
+
+opt pas encore d'image de cette tenue
+  SF -> SG : habiller(moi, vetements, tenue.png)
+  SG -> API_G : photo de soi + photos des vêtements
+  API_G --> SG : image de la personne habillée
+end
+
+opt pas encore de modèle 3D
+  SF -> GT : genererModele(tenue.png, dossier, suivi)
+  GT -> API_T : envoie l'image et commande le modèle
+  loop toutes les 2 secondes
+    GT -> API_T : où en est la commande ?
+    API_T --> GT : status, progress
+    GT -> VE : suivi.accept(fraction, message)
+  end
+  GT -> API_T : demande la version OBJ, puis la télécharge
+  API_T --> GT : fichier OBJ ou archive ZIP
+end
+
+alt réussite
+  SF -> MO : lire(modele.obj, dossier)
+  MO --> SF : maillage
+  SF --> VE : maillage
+  VE -> U : modèle 3D à faire tourner
+else échec (réseau, délai, crédits)
+  SF --> VE : FitlyException
+  VE -> U : message en français, et l'image si elle existe
+end
+
+@enduml

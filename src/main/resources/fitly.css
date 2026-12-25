@@ -1,0 +1,202 @@
+/* Couleurs de Fitly : fond, encre et accent (l'accent reste rare). */
+.root {
+    -fitly-fond: #E8E6E1;
+    -fitly-encre: #1C1C1C;
+    -fitly-accent: #A3141A;
+    -fitly-gris: #66625A;
+    -fx-font-family: "Outfit";
+    -fx-font-size: 14px;
+    -fx-background-color: -fitly-fond;
+}
+
+/* --- Decor de studio : mur eclaire en haut a gauche, sol plus sombre, grain de platre --- */
+.cadre {
+    -fx-background-color:
+        linear-gradient(to bottom, #E8E6E1 0%, #E0DDD6 66%, #D3CFC6 80%, #DEDBD3 100%),
+        radial-gradient(focus-angle 0deg, focus-distance 0%, center 30% 22%, radius 85%,
+            rgba(255, 254, 250, 0.85) 0%, rgba(255, 254, 250, 0) 55%, rgba(70, 62, 50, 0.20) 100%);
+    -fx-background-image: url("images/grain.png");
+    -fx-background-repeat: repeat;
+}
+
+.label { -fx-text-fill: -fitly-encre; }
+
+/* --- Barre du haut --- */
+.barre { -fx-padding: 26 44 10 44; }
+.logo { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 22px; -fx-padding: 0 40 0 0; }
+
+.button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: -fitly-encre;
+    -fx-cursor: hand;
+}
+.button:focus-visible { -fx-border-color: -fitly-encre; -fx-border-width: 1; }
+
+.toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: -fitly-encre;
+    -fx-cursor: hand;
+}
+.onglet {
+    -fx-font-size: 13px;
+    -fx-padding: 6 2 6 2;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 1.5 0;
+}
+.onglet:selected { -fx-border-color: -fitly-encre; -fx-opacity: 1; }
+.mode { -fx-text-fill: -fitly-gris; }
+.onglet:hover { -fx-underline: true; }
+
+/* --- Fiche du vetement --- */
+.panneau { -fx-padding: 10 44 32 24; -fx-pref-width: 390; }
+.numero { -fx-padding: 0 0 8 0; -fx-font-size: 15px; -fx-text-fill: -fitly-accent; }
+.nom { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 25px; -fx-padding: 0 0 22 0; }
+.ligne {
+    -fx-padding: 13 0 13 0;
+    -fx-alignment: center-left;
+    -fx-border-color: rgba(28, 28, 28, 0.22) transparent transparent transparent;
+    -fx-border-width: 1;
+}
+.actions { -fx-padding: 26 0 0 0; -fx-border-color: rgba(28, 28, 28, 0.22) transparent transparent transparent; }
+.titre-ligne { -fx-font-size: 12px; -fx-text-fill: -fitly-gris; }
+.valeur { -fx-font-size: 15px; }
+.valeur:sale { -fx-text-fill: -fitly-accent; }
+.compteur { -fx-font-size: 15px; }
+.fleche { -fx-font-size: 20px; -fx-padding: 4 10 4 10; }
+.vide { -fx-font-size: 18px; -fx-text-fill: -fitly-gris; }
+
+.bouton-principal {
+    -fx-background-color: linear-gradient(to bottom, #333130, #1C1C1C 60%);
+    -fx-effect: dropshadow(gaussian, rgba(40, 34, 26, 0.35), 14, 0, 0, 6);
+    -fx-text-fill: -fitly-fond;
+    -fx-font-size: 13px;
+    -fx-padding: 12 34 12 34;
+}
+.bouton-principal:hover { -fx-background-color: #3A3A3A; }
+.bouton-secondaire {
+    -fx-border-color: -fitly-encre;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+    -fx-padding: 11 24 11 24;
+}
+.bouton-secondaire:hover { -fx-background-color: rgba(28, 28, 28, 0.08); }
+.bouton-discret { -fx-text-fill: -fitly-gris; -fx-padding: 12 8 12 8; }
+.bouton-discret:hover { -fx-underline: true; }
+
+/* --- Ajout d'un vetement --- */
+.vue-ajout { -fx-padding: 16 0 36 44; }
+.zone-depot {
+    -fx-background-color: rgba(255, 254, 250, 0.38);
+    -fx-border-color: rgba(28, 28, 28, 0.45);
+    -fx-border-style: segments(7, 7);
+    -fx-cursor: hand;
+}
+.zone-depot:hover { -fx-background-color: rgba(255, 254, 250, 0.62); }
+.titre-depot { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 22px; }
+.aide { -fx-text-fill: -fitly-gris; }
+.progress-indicator { -fx-progress-color: -fitly-encre; }
+
+.formulaire { -fx-spacing: 22; }
+.text-field, .combo-box {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: rgba(28, 28, 28, 0.40);
+    -fx-border-width: 0 0 1 0;
+    -fx-font-size: 16px;
+    -fx-text-fill: -fitly-encre;
+    -fx-prompt-text-fill: #7A756C;
+}
+.text-field { -fx-padding: 5 0 7 0; }
+.text-field:focused, .combo-box:focused { -fx-border-color: -fitly-encre; -fx-border-width: 0 0 2 0; }
+.combo-box .list-cell { -fx-padding: 5 0 7 0; -fx-background-color: transparent; -fx-text-fill: -fitly-encre; }
+.combo-box-popup .list-view { -fx-background-color: #F4F2EE; }
+.combo-box-popup .list-cell { -fx-padding: 9 14 9 14; }
+.combo-box-popup .list-cell:hover { -fx-background-color: -fitly-encre; -fx-text-fill: -fitly-fond; }
+
+.pastille { -fx-border-color: rgba(28, 28, 28, 0.40); -fx-font-size: 12px; -fx-padding: 8 12 8 12; }
+.pastille:hover { -fx-border-color: -fitly-encre; }
+.pastille:selected { -fx-background-color: -fitly-encre; -fx-text-fill: -fitly-fond; }
+.actions-ajout { -fx-padding: 28 0 14 0; }
+
+/* --- Essayage --- */
+.panneau-essayage { -fx-pref-width: 400; -fx-padding: 0 44 0 30; }
+.panneau-essayage .nom { -fx-padding: 0 0 14 0; }
+.rayons { -fx-spacing: 9; }
+.zone-habillage { -fx-border-color: transparent; -fx-border-width: 1.5; -fx-border-style: segments(7, 7); }
+.zone-habillage > .aide { -fx-padding: 0 0 12 0; }
+.accueille { -fx-border-color: -fitly-encre; -fx-background-color: rgba(255, 254, 250, 0.38); }
+.actions-essayage { -fx-padding: 18 0 10 0; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-bar:horizontal { -fx-background-color: transparent; -fx-pref-height: 8; }
+.scroll-bar:horizontal .thumb { -fx-background-color: rgba(28, 28, 28, 0.35); -fx-background-radius: 0; }
+.scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.vignette {
+    -fx-padding: 6;
+    -fx-min-width: 62;
+    -fx-min-height: 62;
+    -fx-pref-width: 62;
+    -fx-pref-height: 62;
+    -fx-background-color: rgba(255, 254, 250, 0.45);
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5;
+}
+.vignette:hover { -fx-background-color: rgba(255, 254, 250, 0.9); }
+.vignette:selected { -fx-border-color: -fitly-encre; -fx-background-color: rgba(255, 254, 250, 0.9); }
+.progress-bar { -fx-pref-height: 6; -fx-padding: 6 0 0 0; }
+.progress-bar .track { -fx-background-color: rgba(28, 28, 28, 0.18); -fx-background-insets: 0; -fx-background-radius: 0; }
+.progress-bar .bar { -fx-background-color: -fitly-encre; -fx-background-insets: 0; -fx-background-radius: 0; -fx-padding: 3; }
+
+/* --- Semaine --- */
+.vue-semaine { -fx-padding: 16 44 24 44; }
+.jours { -fx-spacing: 10; }
+.colonne-jour {
+    -fx-padding: 14 10 14 10;
+    -fx-background-color: rgba(255, 254, 250, 0.34);
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5;
+    -fx-alignment: top-center;
+}
+.colonne-jour:hover { -fx-background-color: rgba(255, 254, 250, 0.62); }
+.colonne-jour:selected { -fx-background-color: rgba(255, 254, 250, 0.78); -fx-border-color: -fitly-encre; }
+.numero-jour { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 22px; }
+.aujourdhui { -fx-text-fill: -fitly-accent; }
+.actions-semaine { -fx-padding: 18 0 0 0; }
+.styliste { -fx-padding: 14 0 0 0; }
+.titre-jour { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 17px; }
+
+.menu-button { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 8 0 0 0; -fx-cursor: hand; }
+.menu-button > .label { -fx-padding: 4 6 8 0; -fx-text-fill: -fitly-gris; }
+.menu-button:hover > .label { -fx-underline: true; }
+.menu-button > .arrow-button { -fx-padding: 4 0 8 4; }
+.menu-button > .arrow-button > .arrow { -fx-background-color: -fitly-gris; -fx-background-insets: 0; }
+.context-menu { -fx-background-color: #F4F2EE; -fx-background-radius: 0; -fx-padding: 6 0 6 0; }
+.menu-item { -fx-padding: 8 22 8 16; }
+.menu-item:focused { -fx-background-color: -fitly-encre; }
+.menu-item:focused .label { -fx-text-fill: -fitly-fond; }
+
+/* --- Affiche lookbook --- */
+.affiche {
+    -fx-background-color:
+        linear-gradient(to bottom, #C9CACC 0%, #D8D8D9 62%, #B9BABC 80%, #D2D2D3 100%),
+        radial-gradient(focus-angle 0deg, focus-distance 0%, center 50% 45%, radius 62%,
+            rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 100%);
+}
+.affiche .label { -fx-text-fill: -fitly-encre; }
+.affiche-titre { -fx-font-family: "Unbounded"; -fx-font-weight: bold; }
+.affiche-sous-titre { -fx-font-size: 27px; }
+.affiche-liste { -fx-font-size: 21px; }
+.affiche-coin { -fx-font-family: "Unbounded"; -fx-font-weight: bold; -fx-font-size: 20px; }
+
+/* --- Rail --- */
+.cintre, .cintre-reflet {
+    -fx-fill: transparent;
+    -fx-stroke: #2B2A29;
+    -fx-stroke-width: 5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.cintre-reflet { -fx-stroke: #A9A59E; -fx-stroke-width: 1.4; -fx-translate-x: -0.8; -fx-translate-y: -0.8; }

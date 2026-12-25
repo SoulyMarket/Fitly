@@ -1,0 +1,64 @@
+@startuml cas-utilisation
+' Diagramme de cas d'utilisation de Fitly 
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam actorStyle awesome
+
+actor "Utilisateur" as U
+actor "Tripo\n(génération 3D)" as T <<système externe>>
+actor "Google Gemini\n(IA)" as A <<système externe>>
+
+rectangle "Fitly" {
+  usecase "Ajouter un vêtement" as UC_Ajout
+  usecase "Vérifier la photo\n(JPG/PNG, 10 Mo, vraie image)" as UC_Verif
+  usecase "Suggérer nom, catégorie,\ncouleur et saison" as UC_Tag
+
+  usecase "Parcourir la garde-robe" as UC_Parcourir
+  usecase "Porter un vêtement" as UC_Porter
+  usecase "Marquer sale / propre" as UC_Linge
+  usecase "Supprimer un vêtement\n(photos et essayages inclus)" as UC_Suppr
+
+  usecase "Choisir une tenue" as UC_Choisir
+  usecase "Se voir en 3D\navec la tenue" as UC_3D
+  usecase "Ajouter une photo de soi" as UC_Moi
+
+  usecase "Planifier la semaine" as UC_Semaine
+  usecase "Me surprendre\n(tenue aléatoire)" as UC_Surprise
+  usecase "Demander une tenue\nau styliste IA" as UC_Styliste
+  usecase "Exporter l'affiche\nlookbook (PNG)" as UC_Lookbook
+
+  usecase "Utiliser le mode démo\n(hors ligne)" as UC_Demo
+}
+
+U --> UC_Ajout
+U --> UC_Parcourir
+U --> UC_3D
+U --> UC_Choisir
+U --> UC_Semaine
+U --> UC_Linge
+U --> UC_Suppr
+UC_Lookbook .> UC_Semaine : <<extend>>
+U --> UC_Demo
+
+UC_Ajout .> UC_Verif : <<include>>
+UC_Tag .> UC_Ajout : <<extend>>
+UC_3D .> UC_Choisir : <<include>>
+UC_3D .> UC_Moi : <<include>>
+UC_Porter .> UC_Parcourir : <<extend>>
+UC_Surprise .> UC_Choisir : <<extend>>
+UC_Styliste .> UC_Choisir : <<extend>>
+
+UC_Tag --> A
+UC_Styliste --> A
+UC_3D --> A
+UC_3D --> T
+
+note bottom of A
+  L'accord de l'utilisateur est demandé
+  avant le premier envoi à un service externe.
+end note
+
+@enduml

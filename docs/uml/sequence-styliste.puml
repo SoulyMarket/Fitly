@@ -1,0 +1,38 @@
+@startuml sequence-styliste
+' Sequence : demander une tenue au styliste IA
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Utilisateur" as U
+participant ":VueSemaine" as VS <<ui>>
+participant ":ServiceFitly" as SF <<service>>
+participant ":GardeRobe" as GR <<modele>>
+participant ":StylisteGemini" as SG <<service>>
+participant ":DepotFitly" as DP <<persistance>>
+participant "API Gemini" as API <<externe>>
+
+U -> VS : « présentation demain, il fait froid »
+VS -> SF : demanderAuStyliste(jour, demande)
+SF -> GR : getVetementsPropres()
+GR --> SF : propres
+SF -> SG : proposer(demande, propres)
+note right of SG
+  Envoie seulement : id, nom,
+  catégorie, couleur, saison.
+end note
+SG -> API : POST /v1beta/interactions
+API --> SG : identifiants choisis + raison
+SG -> SG : contrôle la réponse
+alt identifiant inconnu ou tenue incomplète
+  SG --> SF : FitlyException
+  SF --> VS : FitlyException
+  VS -> U : « L'IA a donné une réponse invalide »
+else réponse valide
+  SG --> SF : tenue
+  SF -> GR : prevoir(jour, tenue)
+  SF -> DP : sauvegarder(gardeRobe)
+  VS -> U : tenue du jour et phrase du styliste
+end
+
+@enduml

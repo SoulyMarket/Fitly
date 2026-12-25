@@ -1,0 +1,78 @@
+{
+  "consentementPhotos": false,
+  "vetements": [
+    {
+      "id": "1f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "VESTE",
+      "nom": "Blouson zippé",
+      "couleur": "Beige",
+      "saison": "AUTOMNE",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "2f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "VESTE",
+      "nom": "Blazer croisé",
+      "couleur": "Noir",
+      "saison": "TOUTES_SAISONS",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "3f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "HAUT",
+      "nom": "Pull en maille",
+      "couleur": "Crème",
+      "saison": "HIVER",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "4f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "HAUT",
+      "nom": "T-shirt signature",
+      "couleur": "Anthracite",
+      "saison": "ETE",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "5f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "BAS",
+      "nom": "Jean droit",
+      "couleur": "Bleu clair",
+      "saison": "TOUTES_SAISONS",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "6f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "BAS",
+      "nom": "Pantalon ajusté",
+      "couleur": "Noir",
+      "saison": "TOUTES_SAISONS",
+      "propre": false,
+      "dernierPort": null
+    },
+    {
+      "id": "7f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "CHAUSSURES",
+      "nom": "Baskets basses",
+      "couleur": "Blanc",
+      "saison": "TOUTES_SAISONS",
+      "propre": true,
+      "dernierPort": null
+    },
+    {
+      "id": "8f0c1a2b-3d4e-4f5a-8b6c-7d8e9f0a1b2c",
+      "categorie": "CHAUSSURES",
+      "nom": "Derbies en cuir",
+      "couleur": "Marron",
+      "saison": "HIVER",
+      "propre": true,
+      "dernierPort": null
+    }
+  ],
+  "semaine": {}
+}

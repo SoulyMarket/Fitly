@@ -1,0 +1,777 @@
+@startuml classes
+' Diagramme de classes de Fitly, genere a partir du code source final.
+' Visibilite : - prive, + public, # protege, ~ package. {abstract} = abstrait, {static} = statique.
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+hide empty members
+
+package fr.fitly.modele {
+
+  class Bas {
+    + Bas(id : String, nom : String, couleur : String, saison : Saison)
+    + getCategorie() : Categorie
+  }
+
+  enum Categorie {
+    HAUT
+    BAS
+    CHAUSSURES
+    VESTE
+    + {static} OBLIGATOIRES : List<Categorie>
+    - libelle : String
+    + getLibelle() : String
+  }
+
+  class Chaussures {
+    + Chaussures(id : String, nom : String, couleur : String, saison : Saison)
+    + getCategorie() : Categorie
+  }
+
+  class FitlyException {
+    + FitlyException(messageUtilisateur : String)
+    + FitlyException(messageUtilisateur : String, cause : Throwable)
+  }
+
+  class GardeRobe {
+    - vetements : List<Vetement>
+    - semaine : Map<DayOfWeek, Tenue>
+    - accord : boolean
+    + ajouter(vetement : Vetement) : void
+    + supprimer(idVetement : String) : void
+    + trouver(idVetement : String) : Optional<Vetement>
+    + getVetements() : List<Vetement>
+    + getVetementsPropres() : List<Vetement>
+    + getTenue(jour : DayOfWeek) : Optional<Tenue>
+    + prevoir(jour : DayOfWeek, tenue : Tenue) : void
+    + vider(jour : DayOfWeek) : void
+    + aDonneSonAccord() : boolean
+    + donnerAccord() : void
+  }
+
+  class Haut {
+    + Haut(id : String, nom : String, couleur : String, saison : Saison)
+    + getCategorie() : Categorie
+  }
+
+  enum Saison {
+    PRINTEMPS
+    ETE
+    AUTOMNE
+    HIVER
+    TOUTES_SAISONS
+    - libelle : String
+    + getLibelle() : String
+  }
+
+  class Tenue {
+    - haut : Haut
+    - bas : Bas
+    - chaussures : Chaussures
+    - veste : Veste
+    - raison : String
+    - Tenue(haut : Haut, bas : Bas, chaussures : Chaussures, veste : Veste, raison : String)
+    + {static} composer(pieces : List<Vetement>, raison : String) : Tenue
+    + {static} siComplete(pieces : Collection<Vetement>) : Optional<Tenue>
+    - {static} trouver(pieces : List<Vetement>, type : Class<T>) : Optional<T>
+    - {static} pieceManquante(categorie : Categorie) : FitlyException
+    + getPieces() : List<Vetement>
+    + getCle() : String
+    + contient(idVetement : String) : boolean
+    + getRaison() : Optional<String>
+  }
+
+  class Veste {
+    + Veste(id : String, nom : String, couleur : String, saison : Saison)
+    + getCategorie() : Categorie
+  }
+
+  abstract class Vetement {
+    + {static} LONGUEUR_MAX_NOM : int
+    + {static} LONGUEUR_MAX_COULEUR : int
+    - id : String
+    - nom : String
+    - couleur : String
+    - saison : Saison
+    - propre : boolean
+    - dernierPort : LocalDate
+    # Vetement(id : String, nom : String, couleur : String, saison : Saison)
+    + {static} creer(categorie : Categorie, id : String, nom : String, couleur : String, saison : Saison) : Vetement
+    - {static} verifierTexte(champ : String, texte : String, longueurMax : int) : String
+    + {abstract} getCategorie() : Categorie
+    + porter(jour : LocalDate) : void
+    + setPropre(propre : boolean) : void
+    + estPorteRecemment(aujourdhui : LocalDate, jours : int) : boolean
+    + getId() : String
+    + getNom() : String
+    + getCouleur() : String
+    + getSaison() : Saison
+    + estPropre() : boolean
+    + getDernierPort() : Optional<LocalDate>
+  }
+}
+
+package fr.fitly.service {
+
+  class ClientHttp {
+    - {static} DELAI_CONNEXION : Duration
+    - {static} DELAI_REPONSE : Duration
+    - {static} TENTATIVES_MAX : int
+    - {static} TAILLE_REPONSE_MAX : int
+    - client : HttpClient
+    - environnement : UnaryOperator<String>
+    + ClientHttp(environnement : UnaryOperator<String>)
+    + exigerCle(nom : String) : String
+    + get(uri : URI, entetes : Map<String, String>) : String
+    + postJson(uri : URI, entetes : Map<String, String>, json : String) : String
+    + postFichier(uri : URI, entetes : Map<String, String>, champ : String, fichier : Path) : String
+    + telecharger(uri : URI, tailleMax : int) : byte[]
+    - preparer(uri : URI, entetes : Map<String, String>) : HttpRequest.Builder
+    - envoyer(requete : HttpRequest, tailleMax : int) : byte[]
+    - lireAvecLimite(flux : InputStream, tailleMax : int) : byte[]
+    - peutRepeter(statut : int, lecture : boolean) : boolean
+    - refuser(requete : HttpRequest, statut : int, contenu : byte[]) : FitlyException
+  }
+
+  class DetoureurPhoto {
+    - {static} OMBRE_MAX : double
+    - {static} REFLET_MAX : double
+    - {static} ECART_DE_TEINTE : int
+    - {static} STABILITE : double
+    - {static} ECART_ENTRE_VOISINS : int
+    - {static} PART_MINIMALE : double
+    - {static} LARGEUR_CONTOUR : int
+    - {static} CONTRASTE_MINIMAL : int
+    - {static} OPAQUE : int
+    - photo : BufferedImage
+    - largeur : int
+    - hauteur : int
+    - couleurs : int[]
+    - coins : double[][]
+    - fond : boolean[]
+    + DetoureurPhoto(photo : BufferedImage)
+    + detourer() : BufferedImage
+    - etendreFond(pixels : int[]) : void
+    - seSuivent(couleurA : int, couleurB : int) : boolean
+    - ressembleAuMur(couleur : int, pixel : int) : boolean
+    - nettoyerContour() : BufferedImage
+    - retirerMur(couleur : int, mur : int, tissu : int) : int
+    - chercherPlusProche(sources : boolean[], distanceMax : int) : int[]
+    - voisins(pixel : int) : int[]
+    - adoucir(pixels : int[]) : int[]
+    - moyenne(gauche : int, haut : int, cote : int) : double[]
+    - rogner(image : BufferedImage) : BufferedImage
+    - {static} canal(couleur : int, numero : int) : int
+  }
+
+  interface GenerateurModele3D {
+    + {static} NOM_MODELE : String
+    + {abstract} genererModele(image : Path, dossierSortie : Path, suivi : BiConsumer<Double, String>) : void
+  }
+
+  class GenerateurTripo {
+    - {static} URL_API : String
+    - {static} VERSION_MODELE : String
+    - {static} FACES_MAX : int
+    - {static} TAILLE_TEXTURE : int
+    - {static} TAILLE_FICHIER_MAX : int
+    - {static} PAUSE : Duration
+    - {static} VERIFICATIONS_MAX : int
+    - {static} FICHIER_COMMANDE : String
+    - http : ClientHttp
+    - pause : Duration
+    - mapper : ObjectMapper
+    + GenerateurTripo(http : ClientHttp)
+    ~ GenerateurTripo(http : ClientHttp, pause : Duration)
+    + genererModele(image : Path, dossierSortie : Path, suivi : BiConsumer<Double, String>) : void
+    - envoyerImage(image : Path) : String
+    - commanderModele(jeton : String) : String
+    - commanderConversion(numero : String) : String
+    - attendre(numero : String, commande : Path, avancement : DoubleConsumer) : JsonNode
+    - dormir() : void
+    - enregistrer(fichier : byte[], dossier : Path) : void
+    - poster(chemin : String, demande : ObjectNode) : String
+    - lireDonnees(reponse : String, champ : String) : String
+    - verifier(reponse : String) : JsonNode
+    - adresse(chemin : String) : URI
+    - entetes() : Map<String, String>
+  }
+
+  class PreparateurPhoto {
+    + {static} TAILLE_MAX_OCTETS : long
+    - {static} PIXELS_MAX : long
+    - {static} COTE_MAX : int
+    - {static} CHAMP_ORIENTATION : int
+    + preparer(fichier : Path) : BufferedImage
+    + {static} reduire(image : BufferedImage, coteMax : int, type : int) : BufferedImage
+    - decoder(octets : byte[]) : BufferedImage
+    - lireQuartsDeTour(octets : byte[]) : int
+    - tourner(photo : BufferedImage, quartsDeTour : int) : BufferedImage
+  }
+
+  class ServiceFitly {
+    + {static} LONGUEUR_MAX_DEMANDE : int
+    + {static} JOURS_SANS_REPETITION : int
+    - {static} NOM_IMAGE : String
+    - stockage : StockageFichiers
+    - depot : DepotFitly
+    - gardeRobe : GardeRobe
+    - styliste : Styliste
+    - generateur : GenerateurModele3D
+    - hasard : Random
+    - preparateur : PreparateurPhoto
+    + ServiceFitly(stockage : StockageFichiers, styliste : Styliste, generateur : GenerateurModele3D, hasard : Random)
+    + getVetements() : List<Vetement>
+    + cheminPhoto(idVetement : String) : Path
+    + importerPhoto(source : Path) : String
+    + abandonnerPhoto(id : String) : void
+    + suggerer(id : String) : Vetement
+    + ajouter(vetement : Vetement) : void
+    + porter(vetements : List<Vetement>, jour : LocalDate) : void
+    + changerProprete(vetement : Vetement) : void
+    + supprimer(idVetement : String) : void
+    + getTenue(jour : DayOfWeek) : Optional<Tenue>
+    + prevoir(jour : DayOfWeek, tenue : Tenue) : void
+    + vider(jour : DayOfWeek) : void
+    + surprendre(jour : DayOfWeek, aujourdhui : LocalDate) : void
+    + demanderAuStyliste(jour : DayOfWeek, demande : String) : void
+    - verifierChoix(vetements : List<Vetement>, raison : String) : void
+    - filtrer(vetements : List<Vetement>, categorie : Categorie) : List<Vetement>
+    + getMaPhoto() : Optional<Path>
+    + changerMaPhoto(source : Path) : void
+    + estDejaEssayee(tenue : Tenue) : boolean
+    + getImage(tenue : Tenue) : Optional<Path>
+    + essayer(tenue : Tenue, suivi : BiConsumer<Double, String>) : MaillageObj
+    + habillerMannequin(pieces : Collection<Vetement>) : List<MaillageObj>
+    - dossierEssayage(tenue : Tenue) : Path
+    + estEnModeDemo() : boolean
+    + aDonneSonAccord() : boolean
+    + donnerAccord() : void
+    + getAvertissement() : Optional<String>
+  }
+
+  class ServicesDemo {
+    - {static} TENUE_CONSEILLEE : Set<String>
+    - {static} SANS_IA : String
+    - modeles : Map<String, MaillageObj>
+    + {static} installer(destination : Path) : void
+    + decrire(id : String, photo : Path) : Vetement
+    + proposer(demande : String, vetements : List<Vetement>) : Tenue
+    + habiller(personne : Path, vetements : List<Path>, imageSortie : Path) : void
+    + genererModele(image : Path, dossierSortie : Path, suivi : BiConsumer<Double, String>) : void
+    + habillerMannequin(pieces : Collection<Vetement>) : List<MaillageObj>
+    + {static} aUnModele3D(vetement : Vetement) : boolean
+    - {static} cheminModele(nom : String) : String
+    - lireModele(nom : String) : MaillageObj
+  }
+
+  interface Styliste {
+    + {abstract} decrire(id : String, photo : Path) : Vetement
+    + {abstract} proposer(demande : String, vetements : List<Vetement>) : Tenue
+    + {abstract} habiller(personne : Path, vetements : List<Path>, imageSortie : Path) : void
+  }
+
+  class StylisteGemini {
+    - {static} URL_API : URI
+    - {static} MODELE_TEXTE : String
+    - {static} MODELE_IMAGE : String
+    - {static} LONGUEUR_MAX_TEXTE : int
+    - {static} MESSAGE_REFUS : String
+    - {static} MESSAGE_ILLISIBLE : String
+    - {static} COTE_MAX : int
+    - {static} CONSIGNE_DECRIRE : String
+    - {static} CONSIGNE_PROPOSER : String
+    - {static} CONSIGNE_HABILLER : String
+    - http : ClientHttp
+    - mapper : ObjectMapper
+    + StylisteGemini(http : ClientHttp)
+    + decrire(id : String, photo : Path) : Vetement
+    + proposer(demande : String, vetements : List<Vetement>) : Tenue
+    - lireTenue(json : JsonNode, proposes : List<Vetement>) : Tenue
+    - lireTexte(json : JsonNode, champ : String) : String
+    + habiller(personne : Path, vetements : List<Path>, imageSortie : Path) : void
+    - resumer(vetement : Vetement) : Map<String, String>
+    - choix(valeurs : Enum<?>[]) : Map<String, Object>
+    - demanderJson(consigne : String, images : List<Path>, champs : Map<String, Object>) : JsonNode
+    - envoyer(modele : String, consigne : String, images : List<Path>, format : Map<String, Object>, type : String, champ : String) : String
+    - estDeType(noeud : JsonNode, type : String) : boolean
+    - lire(json : String) : JsonNode
+    - encoder(fichier : Path) : String
+  }
+}
+
+package fr.fitly.persistance {
+
+  class DepotFitly {
+    - fichier : Path
+    - avertissement : String
+    - mapper : ObjectMapper
+    + DepotFitly(stockage : StockageFichiers)
+    + charger() : GardeRobe
+    + getAvertissement() : Optional<String>
+    + sauvegarder(gardeRobe : GardeRobe) : void
+    - conserverCopie() : String
+    - versJson(gardeRobe : GardeRobe) : FichierJson
+    - depuisJson(json : FichierJson) : GardeRobe
+    - versVetement(json : VetementJson) : Vetement
+    - versTenue(json : TenueJson, gardeRobe : GardeRobe) : Tenue
+  }
+
+  class FichierJson <<record privé>> {
+    + consentementPhotos : boolean
+    + vetements : List<VetementJson>
+    + semaine : Map<DayOfWeek, TenueJson>
+  }
+
+  class VetementJson <<record privé>> {
+    + id : String
+    + categorie : Categorie
+    + nom : String
+    + couleur : String
+    + saison : Saison
+    + propre : boolean
+    + dernierPort : LocalDate
+  }
+
+  class TenueJson <<record privé>> {
+    + vetements : List<String>
+    + raison : String
+  }
+
+  class MaillageObj <<record>> {
+    + points : float[]
+    + coordTextures : float[]
+    + faces : int[]
+    + texture : Optional<Path>
+    - {static} MESSAGE_ILLISIBLE : String
+    + {static} lire(fichierObj : Path, dossierAutorise : Path) : MaillageObj
+    - {static} lireTexture(fichierMtl : Path, dossierAutorise : Path) : Optional<Path>
+    - {static} trouverFichier(dossierAutorise : Path, cheminRelatif : String) : Path
+    - {static} lireLignes(fichier : Path) : List<String>
+    - {static} valeur(ligne : String) : String
+    - {static} ajouterPoint(mots : String[], points : List<Float>) : void
+    - {static} ajouterCoordTexture(mots : String[], coordTextures : List<Float>) : void
+    - {static} ajouterFace(mots : String[], nbPoints : int, nbCoordTextures : int, faces : List<Integer>) : void
+    - {static} ajouterSommet(sommet : String, nbPoints : int, nbCoordTextures : int, faces : List<Integer>) : void
+    - {static} versIndice(numero : String, nombreLus : int) : int
+    - {static} versFloats(valeurs : List<Float>) : float[]
+  }
+
+  class StockageFichiers {
+    - {static} HORS_DOSSIER : String
+    - {static} LISTE_VETEMENTS : String
+    - {static} FICHIERS_ZIP_MAX : int
+    - {static} TAILLE_ZIP_MAX : int
+    - racine : Path
+    + StockageFichiers(racine : Path)
+    + {static} resoudreDans(dossier : Path, cheminRelatif : String) : Path
+    + resoudre(cheminRelatif : String) : Path
+    + enregistrerPhotos(id : String, photo : BufferedImage, detouree : BufferedImage) : void
+    + cheminPhoto(id : String) : Path
+    + cheminPhotoDetouree(id : String) : Path
+    + enregistrerPhotoPersonne(photo : BufferedImage) : void
+    + cheminPhotoPersonne() : Path
+    + dossierEssayage(cleTenue : String) : Path
+    + creerEssayage(cleTenue : String, idsVetements : List<String>) : void
+    + supprimerEssayages() : void
+    + supprimerEssayagesAvec(idVetement : String) : void
+    - supprimerDossier(dossier : Path) : void
+    + getFichierDonnees() : Path
+    + supprimerFichiers(id : String) : void
+    + {static} verifierId(id : String) : String
+    + {static} extraireZip(archive : byte[], destination : Path) : List<Path>
+    - ecrire(image : BufferedImage, fichier : Path) : void
+  }
+}
+
+package fr.fitly.ui {
+
+  class AfficheLookbook {
+    - {static} LARGEUR : double
+    - {static} HAUTEUR : double
+    - {static} MARGE : double
+    - {static} FINESSE : double
+    + AfficheLookbook(date : LocalDate, tenue : Tenue, illustration : Region)
+    + exporter(fichier : Path, feuilleStyle : String) : void
+    - convertir(image : WritableImage) : BufferedImage
+    - tailleTitre(texte : String) : long
+    - {static} ecrire(date : LocalDate, format : String) : String
+    - {static} creerTexte(texte : String, style : String) : Label
+    - {static} aGauche(label : Label) : Label
+    - {static} aDroite(label : Label) : Label
+    - placer(element : Region, haut : Double, droite : Double, bas : Double, gauche : Double) : void
+  }
+
+  class FitlyApp {
+    - {static} POLICES : List<String>
+    - {static} DUREE_TRANSITION : Duration
+    - cadre : BorderPane
+    - onglets : ToggleGroup
+    - scene : Scene
+    + start(fenetre : Stage) : void
+    - ouvrir(modeDemo : boolean) : void
+    - construireCadre(service : ServiceFitly) : void
+    - creerOnglet(texte : String, vue : Node) : ToggleButton
+    - afficher(vue : Node) : void
+    - dossierDonnees(modeDemo : boolean) : Path
+    - chargerPolices() : void
+    + {static} main(args : String[]) : void
+  }
+
+  class Outils {
+    - {static} COTE_VIGNETTE : double
+    - {static} VIGNETTES : Map<Path, Image>
+    - {static} ACCORD : String
+    - {static} NOMBRE_EN_COURS : IntegerProperty
+    - {static} OCCUPE : BooleanBinding
+    - {static} EXECUTEUR : ExecutorService
+    - Outils()
+    + {static} bouton(texte : String, style : String, action : Runnable) : Button
+    + {static} texte(style : String, texte : String) : Label
+    + {static} champ(exemple : String, longueurMax : int) : TextField
+    + {static} panneau(contenu : Node[]) : VBox
+    + {static} photo(fichier : Path) : Image
+    + {static} photoReduite(fichier : Path, cote : double) : Image
+    + {static} vignette(fichier : Path) : Image
+    + {static} erreur(erreur : Throwable) : void
+    + {static} tenter(action : Runnable) : void
+    + {static} confirmer(question : String) : boolean
+    + {static} obtenirAccord(service : ServiceFitly) : boolean
+    - {static} creer(type : Alert.AlertType, message : String) : Alert
+    + {static} lancer(travail : Function<BiConsumer<Double, String>, T>, succes : Consumer<T>) : Task<T>
+    + {static} lancer(travail : Function<BiConsumer<Double, String>, T>, succes : Consumer<T>, echec : Consumer<Throwable>) : Task<T>
+    + {static} occupe() : BooleanBinding
+  }
+
+  class RailVetements {
+    - {static} DUREE_TRANSITION : Duration
+    - {static} TAILLE_PIECE : double
+    - {static} DECALAGE_SOUS_RAIL : double
+    - {static} ESPACEMENT : double
+    - {static} PIECES_VISIBLES : int
+    - {static} INCLINAISON : double
+    - {static} ECARTEMENT : double
+    - {static} AUCUNE : int
+    - barre : Barre
+    - pieces : List<Piece>
+    - selection : int
+    - survole : int
+    + RailVetements(auClic : IntConsumer)
+    + accrocher(photos : List<Image>) : void
+    + selectionner(numero : int, anime : boolean) : void
+    - survoler(x : double, y : double) : void
+    - chercher(x : double, y : double) : int
+    - presenter(numero : int) : void
+    - redimensionner() : void
+    - ordonnerParProfondeur() : void
+    - placer(anime : boolean) : void
+    - rang(numero : int) : int
+    - proximite(rang : double) : double
+    - echelleFenetre() : double
+    - railX(proximite : double) : double
+    - railY(proximite : double) : double
+    - dessinerBarre() : void
+  }
+
+  class Barre <<classe interne>> {
+    - {static} RAYON : double
+    - ombre : Polygon
+    - corps : Polygon
+    - lumiere : Polygon
+    - reflet : Polygon
+    - fixation : Ellipse
+    - noeud : Group
+    - Barre()
+    - garderSeulementLeMetal() : void
+    - tracer(x1 : double, y1 : double, taille1 : double, x2 : double, y2 : double, taille2 : double) : void
+    - tracerBande(bande : Polygon, haut : double, bas : double, x1 : double, y1 : double, taille1 : double, x2 : double, y2 : double, taille2 : double) : void
+  }
+
+  class Piece <<classe interne>> {
+    - {static} HAUTEUR_SOL : double
+    - {static} LONGUEUR_DEVANT : double
+    - photo : ImageView
+    - noeud : Group
+    - brume : ColorAdjust
+    - echelle : Scale
+    - glissement : Timeline
+    - inclinaison : Rotate
+    - agrandissement : Scale
+    - balancement : Timeline
+    - railDevant : Barre
+    - Piece(image : Image)
+    - creerOmbreAuSol() : Ellipse
+    - enfilerSurRail(pente : double, grossissement : double) : void
+    - creerCintre(style : String) : SVGPath
+    - centrer() : void
+    - estOpaque(x : double, y : double) : boolean
+    - pencher(angle : double, taille : double) : void
+    - deplacer(x : double, y : double, taille : double, opacite : double, voile : double, anime : boolean) : void
+  }
+
+  class TenueAPlat {
+    - avecVeste : boolean
+    + TenueAPlat(tenue : Tenue, photos : Function<Vetement, Image>)
+    # layoutChildren() : void
+    - placer(image : ImageView, centreX : double, centreY : double, largeurMax : double, hauteurMax : double) : void
+  }
+
+  class Visionneuse3D {
+    - {static} DISTANCE_CAMERA : double
+    - {static} DEGRES_PAR_PIXEL : double
+    - {static} INCLINAISON_MAX : double
+    - racine3D : Group
+    - vues : Map<MaillageObj, MeshView>
+    - rotationX : Rotate
+    - rotationY : Rotate
+    - sourisX : double
+    - sourisY : double
+    + Visionneuse3D()
+    + afficher(maillages : List<MaillageObj>) : void
+    - creerScene3D() : SubScene
+    - creerLampe(couleur : Color, x : double, y : double, z : double) : PointLight
+    - activerRotationSouris() : void
+    - memoriserSouris(x : double, y : double) : void
+    - creerMeshView(maillage : MaillageObj) : MeshView
+  }
+
+  class VueAjout {
+    - service : ServiceFitly
+    - apresAjout : Runnable
+    - zoneDepot : ZoneDepot
+    - nom : TextField
+    - couleur : TextField
+    - categories : ToggleGroup
+    - saison : ComboBox<String>
+    - enregistrer : Button
+    - information : Label
+    - envoiRefuse : boolean
+    - idPhoto : String
+    + VueAjout(service : ServiceFitly, apresAjout : Runnable)
+    - construireFormulaire() : VBox
+    - creerRubrique(titre : String, champ : Node) : VBox
+    - importer(source : Path) : void
+    - suggerer(id : String) : void
+    - montrerPhoto(id : String) : void
+    - estVide() : boolean
+    - remplir(texteNom : String, categorie : Categorie, texteCouleur : String, valeurSaison : Saison) : void
+    - enregistrer() : void
+  }
+
+  class VueEssayage {
+    - service : ServiceFitly
+    - choix : Map<Categorie, Vetement>
+    - maPhoto : ZoneDepot
+    - visionneuse : Visionneuse3D
+    - vignettes : Map<Vetement, ToggleButton>
+    - legende : Label
+    - zone : ZoneHabillage
+    - rayons : VBox
+    - essayer : Button
+    - prevoir : MenuButton
+    - information : Label
+    - progression : ProgressBar
+    - nouvelleTenue : BooleanProperty
+    - photoMontree : Optional<Path>
+    + VueEssayage(service : ServiceFitly)
+    + montrer(tenue : Tenue) : void
+    + rafraichir() : void
+    - construirePanneau() : VBox
+    - construireMenuJours() : MenuButton
+    - prevoirPour(jour : DayOfWeek, nom : String) : void
+    - creerRayon(categorie : Categorie) : VBox
+    - mettre(vetement : Vetement) : void
+    - enlever(vetement : Vetement) : void
+    - basculer(vetement : Vetement) : void
+    - tenueChoisie() : Optional<Tenue>
+    - reagirAuChoix() : void
+    - habillerMannequin(complete : boolean) : void
+    - chercherEssayage(tenue : Optional<Tenue>) : void
+    - essayer() : void
+    - lancerEssayage(tenue : Tenue) : void
+    - estAffichee(tenue : Tenue) : boolean
+    - montrerModele(visible : boolean) : void
+    - changerMaPhoto(source : Path) : void
+    - montrerPhoto() : void
+  }
+
+  class VueGardeRobe {
+    - {static} COTE_PHOTO : double
+    - {static} FORMAT_DATE : DateTimeFormatter
+    - {static} SALE : PseudoClass
+    - service : ServiceFitly
+    - rail : RailVetements
+    - numero : Label
+    - nom : Label
+    - categorie : Label
+    - couleur : Label
+    - saison : Label
+    - dernierPort : Label
+    - etat : Label
+    - compteur : Label
+    - linge : Button
+    - index : int
+    + VueGardeRobe(service : ServiceFitly)
+    + rafraichir() : void
+    + montrerDernier() : void
+    - selectionner(nouvelIndex : int, anime : boolean) : void
+    - vetementChoisi() : Vetement
+    - avancer(pas : int) : void
+    - modifier(action : Runnable) : void
+    - porter() : void
+    - changerProprete() : void
+    - supprimer() : void
+    - remplirPanneau() : void
+    - ecrireDate(date : LocalDate) : String
+    - construirePanneauDetails() : VBox
+    - creerLigne(titre : String, valeur : Label) : HBox
+  }
+
+  class VueSemaine {
+    - {static} FORMAT_DATE : DateTimeFormatter
+    - service : ServiceFitly
+    - voirEn3D : Consumer<Tenue>
+    - jours : HBox
+    - titre : Label
+    - detail : Label
+    - voir : Button
+    - porter : Button
+    - exporter : Button
+    - demande : TextField
+    - vider : Button
+    - jourChoisi : DayOfWeek
+    + VueSemaine(service : ServiceFitly, voirEn3D : Consumer<Tenue>)
+    + rafraichir() : void
+    - construireActions() : HBox
+    - construireStyliste() : HBox
+    - creerColonne(jour : DayOfWeek, groupe : ToggleGroup) : ToggleButton
+    - montrerJourChoisi() : void
+    - surprendre() : void
+    - demanderAuStyliste() : void
+    - exporterAffiche() : void
+    - enregistrer(affiche : AfficheLookbook, fichier : File) : void
+    - vider() : void
+    - porter() : void
+    - voir() : void
+    - modifier(action : Runnable) : void
+    - dateDe(jour : DayOfWeek) : LocalDate
+    - estAujourdhui(jour : DayOfWeek) : boolean
+  }
+
+  class ZoneDepot {
+    - auDepot : Consumer<Path>
+    - invitation : VBox
+    - apercu : ImageView
+    - attente : ProgressIndicator
+    + ZoneDepot(titre : String, aides : List<String>, auDepot : Consumer<Path>)
+    + montrer(photo : Image) : void
+    + attendrePendant(enCours : ObservableBooleanValue) : void
+    + choisirFichier() : void
+    - accepterDepot(evenement : DragEvent) : void
+    - {static} creerInvitation(titre : String, aides : List<String>) : VBox
+  }
+
+  class ZoneHabillage {
+    - {static} COTE_VIGNETTE : double
+    - {static} COTE_SOUS_LA_SOURIS : double
+    - {static} STYLE_ACCUEIL : String
+    - photos : Function<Vetement, Path>
+    - auDepot : Consumer<Vetement>
+    - auRetrait : Consumer<Vetement>
+    - portees : VBox
+    - deplace : Vetement
+    + ZoneHabillage(photos : Function<Vetement, Path>, auDepot : Consumer<Vetement>, auRetrait : Consumer<Vetement>, corps : Node[])
+    + creerVignette(vetement : Vetement, auClic : Consumer<Vetement>) : ToggleButton
+    + montrerPortees(pieces : Collection<Vetement>) : void
+    - commencer(vignette : Node, vetement : Vetement) : void
+    - accepter(evenement : DragEvent) : void
+    - deposer(evenement : DragEvent) : void
+    - terminer() : void
+  }
+}
+
+' Relations : <|-- heritage, <|.. implementation, *-- composition, o-- agregation, --> association, ..> utilisation
+Vetement <|-- Bas
+Vetement <|-- Chaussures
+RuntimeException <|-- FitlyException
+GardeRobe o-- "0..*" Vetement
+GardeRobe o-- "0..7" Tenue
+Vetement <|-- Haut
+Tenue o-- "1" Haut
+Tenue o-- "1" Bas
+Tenue o-- "1" Chaussures
+Tenue o-- "0..1" Veste
+Vetement <|-- Veste
+Vetement --> "1" Saison
+GenerateurTripo --> "1" ClientHttp
+GenerateurModele3D <|.. GenerateurTripo
+ServiceFitly --> "1" StockageFichiers
+ServiceFitly --> "1" DepotFitly
+ServiceFitly --> "1" GardeRobe
+ServiceFitly --> "1" Styliste
+ServiceFitly --> "1" GenerateurModele3D
+ServiceFitly *-- "1" PreparateurPhoto
+ServicesDemo o-- "0..*" MaillageObj
+Styliste <|.. ServicesDemo
+GenerateurModele3D <|.. ServicesDemo
+StylisteGemini --> "1" ClientHttp
+Styliste <|.. StylisteGemini
+FichierJson o-- "0..*" VetementJson
+FichierJson o-- "0..*" TenueJson
+DepotFitly +-- FichierJson
+VetementJson --> "1" Categorie
+VetementJson --> "1" Saison
+DepotFitly +-- VetementJson
+DepotFitly +-- TenueJson
+RailVetements *-- "1" Barre
+RailVetements o-- "0..*" Piece
+RailVetements +-- Barre
+Piece *-- "1" Barre
+RailVetements +-- Piece
+Visionneuse3D o-- "0..*" MaillageObj
+VueAjout --> "1" ServiceFitly
+VueAjout *-- "1" ZoneDepot
+VueEssayage --> "1" ServiceFitly
+VueEssayage --> "0..*" Categorie
+VueEssayage o-- "0..*" Vetement
+VueEssayage *-- "1" ZoneDepot
+VueEssayage *-- "1" Visionneuse3D
+VueEssayage --> "1" ZoneHabillage
+VueGardeRobe --> "1" ServiceFitly
+VueGardeRobe *-- "1" RailVetements
+VueSemaine --> "1" ServiceFitly
+VueSemaine --> "1" Tenue
+ZoneHabillage --> "1" Vetement
+DepotFitly ..> GardeRobe
+FitlyApp ..> GenerateurTripo
+FitlyApp ..> ServiceFitly
+FitlyApp ..> ServicesDemo
+FitlyApp ..> StylisteGemini
+FitlyApp ..> VueAjout
+FitlyApp ..> VueEssayage
+FitlyApp ..> VueGardeRobe
+FitlyApp ..> VueSemaine
+Outils ..> ServiceFitly
+ServiceFitly ..> DetoureurPhoto
+ServiceFitly ..> ServicesDemo
+ServicesDemo ..> Haut
+StylisteGemini ..> PreparateurPhoto
+VueEssayage ..> ServicesDemo
+VueSemaine ..> AfficheLookbook
+VueSemaine ..> TenueAPlat
+VueSemaine ..> Visionneuse3D
+Vetement ..> Categorie
+Tenue ..> Vetement
+Styliste ..> Tenue
+ServiceFitly ..> MaillageObj
+GenerateurTripo ..> StockageFichiers
+MaillageObj ..> StockageFichiers
+Visionneuse3D ..> MaillageObj
+VueGardeRobe ..> Outils
+VueAjout ..> Outils
+VueSemaine ..> Outils
+VueEssayage ..> Outils
+
+@enduml

@@ -1,0 +1,48 @@
+@startuml sequence-ajout-vetement
+' Sequence : ajouter un vetement a partir d'une photo
+skinparam shadowing false
+skinparam defaultFontName Arial
+autonumber
+
+actor "Utilisateur" as U
+participant ":VueAjout" as VA <<ui>>
+participant ":ServiceFitly" as SF <<service>>
+participant ":PreparateurPhoto" as PP <<service>>
+participant ":DetoureurPhoto" as DT <<service>>
+participant ":StylisteGemini" as SG <<service>>
+participant ":StockageFichiers" as ST <<persistance>>
+participant ":DepotFitly" as DP <<persistance>>
+participant "API Gemini" as API <<externe>>
+
+U -> VA : dépose une photo
+VA -> SF : importerPhoto(source)
+SF -> PP : preparer(source)
+alt faux fichier ou plus de 10 Mo
+  PP --> SF : FitlyException
+  SF --> VA : FitlyException
+  VA -> U : message en français
+else vraie photo JPG ou PNG
+  PP --> SF : photo réduite et à l'endroit
+  SF -> DT : detourer()
+  DT --> SF : photo sans fond
+  SF -> ST : enregistrerPhotos(id, photo, detouree)
+  SF --> VA : id
+  VA -> U : aperçu sans fond
+
+  VA -> SF : suggerer(id)
+  note right of VA : seulement si l'utilisateur\naccepte les envois
+  SF -> SG : decrire(id, photo sans fond)
+  SG -> API : POST /v1beta/interactions
+  API --> SG : JSON
+  SG -> SG : contrôle la réponse
+  SG --> SF : vêtement proposé
+  SF --> VA : vêtement proposé
+  VA -> U : formulaire rempli, à vérifier
+
+  U -> VA : corrige puis « Enregistrer »
+  VA -> SF : ajouter(vetement)
+  SF -> DP : sauvegarder(gardeRobe)
+  VA -> U : le vêtement apparaît sur le rail
+end
+
+@enduml

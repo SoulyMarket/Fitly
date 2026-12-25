@@ -1,0 +1,17 @@
+# Fichiers compiles
+target/
+
+# Cles API : ne jamais les versionner
+.env
+
+# Donnees personnelles de l'application
+.fitly/
+.fitly-demo/
+
+# Editeurs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
